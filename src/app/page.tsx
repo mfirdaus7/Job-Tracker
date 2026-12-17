@@ -1,77 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import ApplicationCard from "@/components/ApplicationCard";
+import ApplicationForm from "@/components/ApplicationForm";
 import Link from "next/link";
-
-interface JobApplication {
-  id: number;
-  company: string;
-  position: string;
-  status: "Applied" | "Interview" | "Offer" | "Rejected";
-}
-
-interface ApplicationCardProps {
-  application: JobApplication;
-  onUpdateStatus: (id: number, status: JobApplication["status"]) => void;
-  onDeleteApplication: (id: number) => void;
-  onEditApplication: (id: number) => void;
-}
-
-function ApplicationCard({
-  application,
-  onUpdateStatus,
-  onDeleteApplication,
-  onEditApplication,
-}: ApplicationCardProps) {
-  const statusStyles = {
-    Applied: "bg-blue-100 text-blue-700",
-    Interview: "bg-orange-100 text-orange-700",
-    Offer: "bg-green-100 text-green-700",
-    Rejected: "bg-red-100 text-red-700",
-  };
-
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
-      <div>
-        <h3 className="font-bold text-slate-800">{application.company}</h3>
-        <p className="text-sm text-slate-500">{application.position}</p>
-      </div>
-
-      <span
-        className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[application.status]}`}
-      >
-        {application.status}
-      </span>
-      <select
-        value={application.status}
-        onChange={(event) =>
-          onUpdateStatus(
-            application.id,
-            event.target.value as JobApplication["status"],
-          )
-        }
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-      >
-        <option value="Applied">Applied</option>
-        <option value="Interview">Interview</option>
-        <option value="Offer">Offer</option>
-        <option value="Rejected">Rejected</option>
-      </select>
-      <button
-        onClick={() => onDeleteApplication(application.id)}
-        className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700"
-      >
-        Delete
-      </button>
-      <button
-        onClick={() => onEditApplication(application.id)}
-        className="rounded-lg bg-yellow-500 px-3 py-2 text-sm font-medium text-white hover:bg-yellow-600"
-      >
-        Edit
-      </button>
-    </div>
-  );
-}
+import type { JobApplication } from "@/types/application";
 
 export default function Home() {
   const [company, setCompany] = useState("");
@@ -118,21 +51,6 @@ export default function Home() {
   const rejectedCount = applications.filter(
     (app) => app.status === "Rejected",
   ).length;
-
-  const selectedApplication = applications.find(
-    (application) => application.id === editingApplicationId,
-  );
-
-  useEffect(() => {
-    if (selectedApplication) {
-      setCompany(selectedApplication.company);
-      setPosition(selectedApplication.position);
-    }
-  }, [
-    editingApplicationId,
-    selectedApplication?.company,
-    selectedApplication?.position,
-  ]);
 
   function handleUpdateStatus(id: number, status: JobApplication["status"]) {
     setApplications((previousApplications) =>
@@ -203,7 +121,13 @@ export default function Home() {
   }
 
   function handleEditApplication(id: number) {
+    const application = applications.find((app) => app.id === id);
+
+    if (!application) return;
+
     setEditingApplicationId(id);
+    setCompany(application.company);
+    setPosition(application.position);
   }
 
   function handleCancelEdit() {
@@ -312,71 +236,15 @@ export default function Home() {
             </p>
           </div>
         </section>
-
-        <section className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-xl font-bold text-slate-900">
-            {editingApplicationId !== null
-              ? "Edit Application"
-              : "Add New Application"}
-          </h2>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Company Name
-              </label>
-
-              <input
-                type="text"
-                value={company}
-                onChange={(event) => setCompany(event.target.value)}
-                placeholder="e.g. Google"
-                className="w-full rounded-lg border border-slate-300 px-4 py-3"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Job Position
-              </label>
-
-              <input
-                type="text"
-                value={position}
-                onChange={(event) => setPosition(event.target.value)}
-                placeholder="e.g. Frontend Developer"
-                className="w-full rounded-lg border border-slate-300 px-4 py-3"
-              />
-            </div>
-          </div>
-
-          <p className="mt-4 text-sm text-slate-500">
-            Company: {company || "Not entered"}
-          </p>
-
-          <p className="text-sm text-slate-500">
-            Position: {position || "Not entered"}
-          </p>
-          <div className="mt-5 flex space-x-3">
-            <button
-              onClick={handleSubmitApplication}
-              className="rounded-lg bg-blue-600 px-5 py-3 font-medium text-white hover:bg-blue-700"
-            >
-              {editingApplicationId !== null
-                ? "Update Application"
-                : "+ Add Application"}
-            </button>
-            {editingApplicationId !== null && (
-              <button
-                onClick={handleCancelEdit}
-                className="rounded-lg bg-slate-500 px-5 py-3 font-medium text-white hover:bg-slate-600"
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-        </section>
-
+        <ApplicationForm
+          company={company}
+          position={position}
+          setCompany={setCompany}
+          setPosition={setPosition}
+          editingApplicationId={editingApplicationId}
+          onSubmit={handleSubmitApplication}
+          onCancel={handleCancelEdit}
+        />
         {/* Applications */}
         <section
           id="applications"
