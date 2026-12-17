@@ -1,68 +1,211 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+
+interface JobApplication {
+  id: number;
+  company: string;
+  position: string;
+  status: "Applied" | "Interview" | "Offer" | "Rejected";
+}
+
+interface ApplicationCardProps {
+  application: JobApplication;
+}
+
+function ApplicationCard({ application }: ApplicationCardProps) {
+  const statusStyles = {
+    Applied: "bg-blue-100 text-blue-700",
+    Interview: "bg-orange-100 text-orange-700",
+    Offer: "bg-green-100 text-green-700",
+    Rejected: "bg-red-100 text-red-700",
+  };
+
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
+      <div>
+        <h3 className="font-bold text-slate-800">{application.company}</h3>
+        <p className="text-sm text-slate-500">{application.position}</p>
+      </div>
+
+      <span
+        className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[application.status]}`}
+      >
+        {application.status}
+      </span>
+    </div>
+  );
+}
 
 export default function Home() {
+  const [count, setCount] = useState(0);
+
+  function handleAddApplication() {
+    setCount(count + 1);
+  }
+
+  function handleRemoveApplication() {
+    setCount((previousCount) => Math.max(0, previousCount - 1));
+  }
+
+  const applications: JobApplication[] = [
+    {
+      id: 1,
+      company: "Google",
+      position: "Frontend Developer",
+      status: "Applied",
+    },
+    {
+      id: 2,
+      company: "Microsoft",
+      position: "React Developer",
+      status: "Interview",
+    },
+    {
+      id: 3,
+      company: "Shopee",
+      position: "Software Engineer",
+      status: "Offer",
+    },
+  ];
+
+  const totalApplications = applications.length;
+  const interviewCount = applications.filter(
+    (app) => app.status === "Interview",
+  ).length;
+  const offerCount = applications.filter(
+    (app) => app.status === "Offer",
+  ).length;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="min-h-screen bg-slate-100 md:flex">
+      {/* Sidebar */}
+      <aside className="w-full bg-slate-900 p-6 text-white md:min-h-screen md:w-64 md:shrink-0">
+        <h1 className="mb-10 text-2xl font-bold">
+          Job<span className="text-blue-400">Track</span>
+        </h1>
+
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Menu
+        </p>
+
+        <nav className="space-y-2">
+          <a
+            href="#dashboard"
+            className="block rounded-lg bg-blue-600 px-4 py-3 font-medium"
+          >
+            Dashboard
+          </a>
+          <a
+            href="#applications"
+            className="block rounded-lg px-4 py-3 text-slate-300 hover:bg-slate-800"
+          >
+            Applications
+          </a>
+          <a
+            href="#interviews"
+            className="block rounded-lg px-4 py-3 text-slate-300 hover:bg-slate-800"
+          >
+            Interviews
+          </a>
+          <a
+            href="#settings"
+            className="block rounded-lg px-4 py-3 text-slate-300 hover:bg-slate-800"
+          >
+            Settings
+          </a>
+        </nav>
+
+        <div className="mt-12 rounded-xl bg-slate-800 p-4">
+          <p className="text-sm font-semibold">JobTrack Free</p>
+          <p className="mt-1 text-xs text-slate-400">
+            Your job search companion.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </aside>
+
+      {/* Main Dashboard */}
+      <main id="dashboard" className="min-w-0 flex-1 p-6 md:p-10">
+        <header className="mb-8">
+          <p className="text-sm font-medium text-blue-600">YOUR WORKSPACE</p>
+          <h2 className="mt-2 text-3xl font-bold text-slate-900">
+            Welcome back!
+          </h2>
+          <p className="mt-2 text-slate-500">
+            Here's an overview of your job search progress.
+          </p>
+        </header>
+
+        {/* Summary Cards */}
+        <section className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <div className="rounded-2xl bg-white p-6 shadow-sm">
+            <p className="text-sm text-slate-500">Total Applications</p>
+            <p className="mt-3 text-3xl font-bold text-slate-900">
+              {totalApplications}
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white p-6 shadow-sm">
+            <p className="text-sm text-slate-500">Interviews</p>
+            <p className="mt-3 text-3xl font-bold text-orange-500">
+              {interviewCount}
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white p-6 shadow-sm">
+            <p className="text-sm text-slate-500">Offers</p>
+            <p className="mt-3 text-3xl font-bold text-green-600">
+              {offerCount}
+            </p>
+          </div>
+        </section>
+
+        {/* Applications */}
+        <section
+          id="applications"
+          className="rounded-2xl bg-white p-6 shadow-sm"
+        >
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">
+                Recent Applications
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Track your latest job opportunities.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {applications.map((application) => (
+              <ApplicationCard key={application.id} application={application} />
+            ))}
+          </div>
+        </section>
+
+        {/* Temporary counter exercise */}
+        <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+          <h2 className="mb-3 font-bold text-slate-800">Counter Practice</h2>
+          <p className="mb-4 text-sm text-slate-500">
+            Current counter: {count}
+          </p>
+
+          <div className="flex gap-3">
+            <button
+              onClick={handleAddApplication}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            >
+              Add
+            </button>
+            <button
+              onClick={handleRemoveApplication}
+              disabled={count === 0}
+              className="rounded-lg bg-red-500 px-4 py-2 text-white hover:bg-red-600 disabled:opacity-40"
+            >
+              Remove
+            </button>
+          </div>
+        </section>
       </main>
     </div>
   );
