@@ -128,7 +128,11 @@ export default function Home() {
       setCompany(selectedApplication.company);
       setPosition(selectedApplication.position);
     }
-  }, [selectedApplication]);
+  }, [
+    editingApplicationId,
+    selectedApplication?.company,
+    selectedApplication?.position,
+  ]);
 
   function handleUpdateStatus(id: number, status: JobApplication["status"]) {
     setApplications((previousApplications) =>
@@ -402,8 +406,9 @@ export default function Home() {
                 value={searchTerm}
                 onChange={handleSearch}
                 placeholder="Search by company or position"
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm"
+                className="rounded-lg border border-slate-300 px-4 py-2 pr-10 text-sm"
               />
+
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                 🔍
               </span>
@@ -411,15 +416,21 @@ export default function Home() {
           </div>
 
           <div className="space-y-4">
-            {filteredApplications.map((application) => (
-              <ApplicationCard
-                key={application.id}
-                application={application}
-                onUpdateStatus={handleUpdateStatus}
-                onDeleteApplication={handleDeleteApplication}
-                onEditApplication={handleEditApplication}
-              />
-            ))}
+            {filteredApplications.length === 0 ? (
+              <p className="py-8 text-center text-slate-500">
+                No applications found.
+              </p>
+            ) : (
+              filteredApplications.map((application) => (
+                <ApplicationCard
+                  key={application.id}
+                  application={application}
+                  onUpdateStatus={handleUpdateStatus}
+                  onDeleteApplication={handleDeleteApplication}
+                  onEditApplication={handleEditApplication}
+                />
+              ))
+            )}
           </div>
         </section>
       </main>
